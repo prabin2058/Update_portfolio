@@ -50,7 +50,7 @@ export function ProjectsSection() {
               Featured Projects & Systems
             </h2>
             <p className="mt-3 text-base sm:text-lg text-slate-600 dark:text-slate-400 max-w-xl">
-              From real-time doctor tele-consultations to offline local RAG platforms
+              From real-time astrologer video consultations to offline local RAG platforms
               and distributed web apps.
             </p>
           </MotionWrapper>

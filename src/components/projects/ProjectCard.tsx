@@ -1,7 +1,8 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Layers, Smartphone, Database, BarChart3, Code } from "lucide-react";
+import Link from "next/link";
+import { Layers, Smartphone, Database, BarChart3, Code, ArrowRight } from "lucide-react";
 import { ProjectItem } from "@/types";
 import { GithubIcon } from "@/components/common/SocialIcons";
 
@@ -49,7 +50,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
       exit={{ opacity: 0, scale: 0.95 }}
       transition={{ duration: 0.35, ease: "easeOut" }}
       whileHover={{ y: -6 }}
-      className="group rounded-3xl overflow-hidden bg-white/70 dark:bg-slate-900/70 backdrop-blur-xl shadow-lg hover:shadow-2xl transition-all duration-300 flex flex-col justify-between"
+      className="group relative rounded-3xl overflow-hidden bg-white/70 dark:bg-slate-900/70 backdrop-blur-xl shadow-lg hover:shadow-2xl transition-all duration-300 flex flex-col justify-between"
     >
       <div>
         {project.videoUrl ? (
@@ -123,7 +124,13 @@ export function ProjectCard({ project }: ProjectCardProps) {
         {/* Content Body */}
         <div className="p-6">
           <h3 className="text-xl sm:text-2xl font-bold font-heading text-slate-900 dark:text-white group-hover:text-emerald-500 dark:group-hover:text-emerald-400 transition-colors">
-            {project.title}
+            {/* Stretched link: the whole card opens the case study. */}
+            <Link
+              href={`/projects/${project.id}`}
+              className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:rounded-3xl focus-visible:after:ring-2 focus-visible:after:ring-emerald-500"
+            >
+              {project.title}
+            </Link>
           </h3>
 
           <p className="mt-3 text-sm text-slate-600 dark:text-slate-300 leading-relaxed line-clamp-3">
@@ -152,7 +159,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
               href={project.githubUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors"
+              className="relative z-10 inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors"
               aria-label={`View GitHub repository for ${project.title}`}
             >
               <GithubIcon className="w-4 h-4" />
@@ -161,8 +168,9 @@ export function ProjectCard({ project }: ProjectCardProps) {
           )}
         </div>
 
-        <span className="text-[11px] font-mono text-slate-400">
-          ID: {project.id}
+        <span className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-emerald-600 dark:text-emerald-400">
+          Read case study
+          <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
         </span>
       </div>
     </motion.div>

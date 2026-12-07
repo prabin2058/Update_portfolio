@@ -5,7 +5,7 @@ export const projectsData: ProjectItem[] = [
     id: "life-rishi",
     title: "Life Rishi Mobile App",
     description:
-      "Production telehealth mobile application featuring real-time 1-on-1 audio/video doctor consultations via Stream Video & WebRTC with Picture-in-Picture (PiP), multi-provider OAuth (Google & Apple), offline-first TanStack Query state, and EAS CI/CD OTA release pipelines.",
+      "Production Vedic astrology mobile app with an AI Rishi chat and real-time 1-on-1 audio/video astrologer consultations via Stream Video & WebRTC with Picture-in-Picture (PiP), multi-provider OAuth (Google & Apple), offline-first TanStack Query state, and EAS CI/CD OTA release pipelines.",
     category: "Mobile",
     imageUrl: "/projects/life-rishi.webp",
     videoUrl: "/projects/life-rishi-card.mp4",

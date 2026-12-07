@@ -25,9 +25,15 @@ export function HashGuard() {
       }
     };
 
-    check();
+    // Wait until the page has fully loaded: streamed content (like a case study's
+    // sections) may not be in the page yet when this first runs.
+    if (document.readyState === "complete") check();
+    else window.addEventListener("load", check, { once: true });
     window.addEventListener("hashchange", check);
-    return () => window.removeEventListener("hashchange", check);
+    return () => {
+      window.removeEventListener("load", check);
+      window.removeEventListener("hashchange", check);
+    };
   }, []);
 
   return null;

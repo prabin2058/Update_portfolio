@@ -67,6 +67,42 @@ export interface ProjectItem {
   featured?: boolean;
 }
 
+/** One screen in a case study gallery. Width/height are the image's real pixel size. */
+export interface CaseStudyImage {
+  src: string;
+  alt: string;
+  caption: string;
+  width: number;
+  height: number;
+}
+
+/** Long-form write-up shown at /projects/[id]. Keyed by ProjectItem.id. */
+export interface CaseStudy {
+  /** One sentence shown under the title. */
+  tagline: string;
+  /** Quick facts row at the top of the page. */
+  facts: {
+    role: string;
+    type: string;
+    platform: string;
+    focus: string;
+  };
+  overview: string;
+  problem: string;
+  goals: string[];
+  responsibilities: string[];
+  features: { title: string; description: string }[];
+  /** How a request or user action flows through the system, in order. */
+  architecture: { title: string; description: string }[];
+  challenges: { challenge: string; solution: string }[];
+  stackGroups: { label: string; items: string[] }[];
+  /** "phone" shows narrow mobile screens side by side; "desktop" shows wide screens. */
+  galleryLayout: "phone" | "desktop";
+  gallery: CaseStudyImage[];
+  outcomes: string[];
+  learnings: string[];
+}
+
 export interface ExperienceItem {
   id: string;
   role: string;
