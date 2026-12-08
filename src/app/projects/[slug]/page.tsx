@@ -22,6 +22,7 @@ import {
 import { Container } from "@/components/common/Container";
 import { MotionWrapper } from "@/components/common/MotionWrapper";
 import { CaseStudyGallery } from "@/components/case-study/CaseStudyGallery";
+import { HangingFeatureCards } from "@/components/case-study/HangingFeatureCards";
 import { projectsData } from "@/data/projects";
 import { caseStudies } from "@/data/case-studies";
 import { siteConfig } from "@/data/site";
@@ -326,20 +327,7 @@ async function CaseStudy({ params }: Params) {
             {/* 03 Features */}
             <section id="features" className="scroll-mt-28">
               <SectionHeading index={3} id="features" title="Key features" />
-              <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-                {caseStudy.features.map((feature, i) => (
-                  <div
-                    key={feature.title}
-                    className="rounded-2xl border border-slate-200 bg-white/70 p-6 shadow-sm transition-all hover:-translate-y-1 hover:shadow-lg dark:border-slate-800 dark:bg-slate-900/70"
-                  >
-                    <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/10 font-mono text-sm font-bold text-emerald-600 dark:text-emerald-400">
-                      {String(i + 1).padStart(2, "0")}
-                    </span>
-                    <h3 className="mt-4 font-semibold text-slate-900 dark:text-white">{feature.title}</h3>
-                    <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">{feature.description}</p>
-                  </div>
-                ))}
-              </div>
+              <HangingFeatureCards features={caseStudy.features} />
             </section>
 
             {/* 04 How it works */}

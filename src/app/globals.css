@@ -71,3 +71,28 @@ body {
   background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px);
   background-size: 28px 28px;
 }
+
+/* Hanging feature cards (case study pages): gentle sway around the string, 3D flip to the back. */
+@keyframes hang-sway {
+  0%, 100% { transform: rotate(var(--tilt)); }
+  50% { transform: rotate(calc(var(--tilt) * -0.4)); }
+}
+.hanging-card { transform: rotate(var(--tilt)); }
+@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+  .hanging-card { animation: hang-sway 6s ease-in-out infinite; }
+  .hanging-card:hover, .hanging-card:focus-within { animation-play-state: paused; }
+}
+@media (max-width: 767px) {
+  .hanging-card { transform: rotate(calc(var(--tilt) * 0.4)); }
+}
+.flip-card.is-flipped .flip-inner { transform: rotateY(180deg); }
+@media (hover: hover) {
+  .flip-card:hover .flip-inner { transform: rotateY(180deg); }
+}
+/* Reduced motion: no 3D turn, the back simply fades in over the front. */
+@media (prefers-reduced-motion: reduce) {
+  .flip-card .flip-inner { transform: none !important; transition: none; }
+  .flip-card .flip-back { transform: none; opacity: 0; transition: opacity 0.2s; }
+  .flip-card.is-flipped .flip-back { opacity: 1; }
+  @media (hover: hover) { .flip-card:hover .flip-back { opacity: 1; } }
+}
