@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 interface Feature {
   title: string;
@@ -10,6 +10,11 @@ interface Feature {
 /** Most cards on one string. More features wrap onto another string below. */
 const PER_ROW = 3;
 
+/** Auto-flip timing (ms): wait after the section appears, time on the back, pause before the next card. */
+const START_DELAY = 1000;
+const SHOW_BACK = 4000;
+const BETWEEN = 1200;
+
 /** Per-card look, cycled by index: resting tilt, thread length and the front panel colour. */
 const STYLES = [
   { tilt: -3, thread: "h-8", panel: "from-emerald-200 to-teal-300 dark:from-emerald-500/30 dark:to-teal-500/40" },
@@ -18,8 +23,18 @@ const STYLES = [
   { tilt: 3, thread: "h-12", panel: "from-violet-200 to-fuchsia-300 dark:from-violet-500/30 dark:to-fuchsia-500/40" },
 ];
 
-function HangingCard({ feature, index }: { feature: Feature; index: number }) {
-  const [flipped, setFlipped] = useState(false);
+interface HangingCardProps {
+  feature: Feature;
+  index: number;
+  /** True while the automatic flip has turned this card over. */
+  autoFlipped: boolean;
+  /** Called when the visitor clicks or taps a card. */
+  onPin: () => void;
+}
+
+function HangingCard({ feature, index, autoFlipped, onPin }: HangingCardProps) {
+  const [pinned, setPinned] = useState(false);
+  const flipped = pinned || autoFlipped;
   const style = STYLES[index % STYLES.length];
   const number = String(index + 1).padStart(2, "0");
 
@@ -37,9 +52,12 @@ function HangingCard({ feature, index }: { feature: Feature; index: number }) {
 
       <button
         type="button"
-        onClick={() => setFlipped((f) => !f)}
-        aria-pressed={flipped}
-        aria-label={`${feature.title}: ${flipped ? "hide" : "show"} details`}
+        onClick={() => {
+          setPinned((p) => !p);
+          onPin();
+        }}
+        aria-pressed={pinned}
+        aria-label={`${feature.title}: ${pinned ? "hide" : "show"} details`}
         className={`flip-card group h-80 w-full max-w-[15.5rem] text-left [perspective:1200px] focus-visible:outline-none ${flipped ? "is-flipped" : ""}`}
       >
         <div className="flip-inner relative h-full w-full rounded-2xl shadow-xl ring-emerald-500/60 transition-transform duration-700 [transform-style:preserve-3d] group-focus-visible:ring-2">
@@ -82,7 +100,7 @@ function HangingCard({ feature, index }: { feature: Feature; index: number }) {
 
 /**
  * Feature cards that hang from a string like ID badges, sway gently, and flip to show
- * the description (hover on desktop, tap on touch screens).
+ * the description: on their own one at a time, on hover (desktop) or on tap (phones).
  */
 export function HangingFeatureCards({ features }: { features: Feature[] }) {
   // Split into balanced rows of at most PER_ROW (4 -> 2+2, 5 -> 3+2, 6 -> 3+3).
@@ -95,9 +113,57 @@ export function HangingFeatureCards({ features }: { features: Feature[] }) {
     start += size;
   }
 
+  // Automatic flipping: one card at a time, in order, while the section is on screen.
+  // Hovering or focusing a card pauses it; a click or tap stops it for good.
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [inView, setInView] = useState(false);
+  const [pageVisible, setPageVisible] = useState(true);
+  const [reducedMotion, setReducedMotion] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const [stopped, setStopped] = useState(false);
+  const [step, setStep] = useState(-1);
+
+  useEffect(() => {
+    const el = rootRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { threshold: 0.25 });
+    observer.observe(el);
+
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const onMotion = () => setReducedMotion(motion.matches);
+    const onVisibility = () => setPageVisible(!document.hidden);
+    onMotion();
+    motion.addEventListener("change", onMotion);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      observer.disconnect();
+      motion.removeEventListener("change", onMotion);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, []);
+
+  const running = inView && pageVisible && !reducedMotion && !paused && !stopped;
+
+  // Even steps show a card's back, odd steps are the gap before the next card.
+  useEffect(() => {
+    if (!running) return;
+    const delay = step < 0 ? START_DELAY : step % 2 === 0 ? SHOW_BACK : BETWEEN;
+    const timer = setTimeout(() => setStep((s) => s + 1), delay);
+    return () => clearTimeout(timer);
+  }, [running, step]);
+
+  const autoIndex = running && step >= 0 && step % 2 === 0 ? (step / 2) % features.length : -1;
+
   let offset = 0;
   return (
-    <div className="space-y-6 md:space-y-10">
+    <div
+      ref={rootRef}
+      className="space-y-6 md:space-y-10"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={() => setPaused(false)}
+    >
       {rows.map((row, r) => {
         const first = offset;
         offset += row.length;
@@ -128,7 +194,13 @@ export function HangingFeatureCards({ features }: { features: Feature[] }) {
               style={{ "--cols": row.length } as React.CSSProperties}
             >
               {row.map((feature, i) => (
-                <HangingCard key={feature.title} feature={feature} index={first + i} />
+                <HangingCard
+                  key={feature.title}
+                  feature={feature}
+                  index={first + i}
+                  autoFlipped={autoIndex === first + i}
+                  onPin={() => setStopped(true)}
+                />
               ))}
             </ul>
           </div>
