@@ -21,7 +21,6 @@ import {
 } from "lucide-react";
 import { Container } from "@/components/common/Container";
 import { MotionWrapper } from "@/components/common/MotionWrapper";
-import { GithubIcon } from "@/components/common/SocialIcons";
 import { CaseStudyGallery } from "@/components/case-study/CaseStudyGallery";
 import { projectsData } from "@/data/projects";
 import { caseStudies } from "@/data/case-studies";
@@ -203,17 +202,6 @@ async function CaseStudy({ params }: Params) {
             </p>
 
             <div className="mt-8 flex flex-wrap gap-3">
-              {project.githubUrl && (
-                <a
-                  href={project.githubUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white shadow-lg transition-all hover:scale-[1.02] active:scale-[0.98] dark:bg-white dark:text-slate-900"
-                >
-                  <GithubIcon className="h-4 w-4" />
-                  View on GitHub
-                </a>
-              )}
               <Link
                 href="/#contact"
                 className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-900 shadow-sm transition-all hover:bg-slate-100 dark:border-slate-800 dark:bg-slate-900 dark:text-white dark:hover:bg-slate-800"
